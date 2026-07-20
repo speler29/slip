@@ -1,0 +1,16 @@
+.env
+compose.override.yaml
+data/
+dist/
+coverage/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.tmp
+*.tar
+bin/
+.idea/
+.vscode/
+*.exe
+*.test
+/tmp/
