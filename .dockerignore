@@ -1,0 +1,8 @@
+dist/
+data/
+.git/
+*.sqlite
+*.tar
+coverage/
+.env
+compose.override.yaml

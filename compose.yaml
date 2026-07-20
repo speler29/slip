@@ -1,0 +1,41 @@
+services:
+  clippyd:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile
+    image: clippy:local
+    container_name: clippyd
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    env_file:
+      - .env
+    environment:
+      CLIPPY_DATA_DIR: /data
+      CLIPPY_LISTEN_ADDR: ":8080"
+      CLIPPY_MAX_TEXT_BYTES: ${CLIPPY_MAX_TEXT_BYTES:-1048576}
+      CLIPPY_MAX_FILE_BYTES: ${CLIPPY_MAX_FILE_BYTES:-104857600}
+      CLIPPY_MAX_SLOTS: ${CLIPPY_MAX_SLOTS:-1000}
+      CLIPPY_DEFAULT_RETENTION_DAYS: ${CLIPPY_DEFAULT_RETENTION_DAYS:-30}
+      CLIPPY_LOG_LEVEL: ${CLIPPY_LOG_LEVEL:-info}
+      CLIPPY_PUBLIC_URL: ${CLIPPY_PUBLIC_URL:-}
+    volumes:
+      - ${CLIPPY_DATA_DIR:-./data}:/data
+    ports:
+      - "127.0.0.1:8080:8080"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
