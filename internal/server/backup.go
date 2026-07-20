@@ -12,12 +12,12 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/speler29/clippy/internal/slots"
-	"github.com/speler29/clippy/internal/storage"
+	"github.com/speler29/slip/internal/slips"
+	"github.com/speler29/slip/internal/storage"
 )
 
 // Backup creates a consistent tar archive of DB snapshot + referenced objects.
-func Backup(ctx context.Context, store *storage.Store, svc *slots.Service, outputPath string) error {
+func Backup(ctx context.Context, store *storage.Store, svc *slips.Service, outputPath string) error {
 	svc.Lock()
 	defer svc.Unlock()
 
@@ -89,7 +89,7 @@ func Backup(ctx context.Context, store *storage.Store, svc *slots.Service, outpu
 		return nil
 	}
 
-	if err := addFile("db/clippy.sqlite", snapPath); err != nil {
+	if err := addFile("db/slip.sqlite", snapPath); err != nil {
 		tw.Close()
 		f.Close()
 		os.Remove(tmpOut)
@@ -202,7 +202,7 @@ func VerifyBackup(path string) error {
 	if _, ok := files["manifest.json"]; !ok {
 		return fmt.Errorf("missing manifest.json")
 	}
-	if _, ok := files["db/clippy.sqlite"]; !ok {
+	if _, ok := files["db/slip.sqlite"]; !ok {
 		return fmt.Errorf("missing db snapshot")
 	}
 	if sums != nil {

@@ -13,13 +13,13 @@ Unauthenticated:
 
 | Method | Path | Description |
 |--------|------|-------------|
-| POST | `/api/v1/slots/text` | Create text/hidden slot (JSON, base64 ciphertext) |
-| POST | `/api/v1/slots/file` | Create file slot (multipart or raw body) |
-| GET | `/api/v1/slots` | List (`limit`, `offset`) |
-| GET | `/api/v1/slots/{slot}` | Metadata |
-| GET | `/api/v1/slots/{slot}/content` | Ciphertext stream |
-| GET | `/api/v1/slots/recent/{position}` | Nth newest slot metadata |
-| DELETE | `/api/v1/slots/{slot}` | Delete |
+| POST | `/api/v1/slips/text` | Create text/hidden slip |
+| POST | `/api/v1/slips/file` | Create file slip |
+| GET | `/api/v1/slips` | List (`limit`, `offset`) |
+| GET | `/api/v1/slips/{n}` | Metadata |
+| GET | `/api/v1/slips/{n}/content` | Ciphertext stream |
+| GET | `/api/v1/slips/recent/{position}` | Nth newest slip metadata |
+| DELETE | `/api/v1/slips/{n}` | Delete |
 
 ## JSON errors
 
@@ -27,7 +27,7 @@ Unauthenticated:
 {"error":"message"}
 ```
 
-`X-Request-ID` is always set on responses.
+`X-Request-ID` is always set on responses. Metadata uses `"slip": <number>`.
 
 ## Text create body
 
@@ -47,7 +47,7 @@ Multipart fields: `file`, `encrypted_filename`, `excerpt`, `ciphertext_sha256`, 
 
 Or raw body with headers:
 
-- `X-Clippy-Encrypted-Filename`
-- `X-Clippy-Excerpt`
-- `X-Clippy-Ciphertext-SHA256`
-- `X-Clippy-Envelope-Version`
+- `X-Slip-Encrypted-Filename`
+- `X-Slip-Excerpt`
+- `X-Slip-Ciphertext-SHA256`
+- `X-Slip-Envelope-Version`

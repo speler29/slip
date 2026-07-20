@@ -7,7 +7,7 @@ import (
 	"strings"
 )
 
-// LoadClient reads config.toml from the default or CLIPPY_CONFIG_DIR path.
+// LoadClient reads config.toml from the default or SLIP_CONFIG_DIR path.
 func LoadClient() (*ClientConfig, error) {
 	path, err := resolveConfigPath()
 	if err != nil {
@@ -15,7 +15,7 @@ func LoadClient() (*ClientConfig, error) {
 	}
 	data, err := os.ReadFile(path)
 	if err != nil {
-		return nil, fmt.Errorf("config not found at %s (run: clippy configure): %w", path, err)
+		return nil, fmt.Errorf("config not found at %s (run: slip configure): %w", path, err)
 	}
 	return parseTOML(string(data)), nil
 }
@@ -40,7 +40,7 @@ func SaveClient(c *ClientConfig) error {
 }
 
 func resolveConfigDir() (string, error) {
-	if d := os.Getenv("CLIPPY_CONFIG_DIR"); d != "" {
+	if d := os.Getenv("SLIP_CONFIG_DIR"); d != "" {
 		return d, nil
 	}
 	return ConfigDir()

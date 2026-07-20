@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/speler29/clippy/internal/auth"
-	"github.com/speler29/clippy/internal/storage"
+	"github.com/speler29/slip/internal/auth"
+	"github.com/speler29/slip/internal/storage"
 )
 
 func TestTokenLifecycle(t *testing.T) {

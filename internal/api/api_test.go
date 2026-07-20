@@ -14,11 +14,11 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/speler29/clippy/internal/api"
-	"github.com/speler29/clippy/internal/auth"
-	"github.com/speler29/clippy/internal/config"
-	"github.com/speler29/clippy/internal/slots"
-	"github.com/speler29/clippy/internal/storage"
+	"github.com/speler29/slip/internal/api"
+	"github.com/speler29/slip/internal/auth"
+	"github.com/speler29/slip/internal/config"
+	"github.com/speler29/slip/internal/slips"
+	"github.com/speler29/slip/internal/storage"
 )
 
 func setupAPI(t *testing.T) (http.Handler, string) {
@@ -37,7 +37,7 @@ func setupAPI(t *testing.T) (http.Handler, string) {
 		MaxTextBytes: 1024, MaxFileBytes: 10240, MaxSlots: 100,
 		DefaultRetentionDays: 30, RateLimitPerMinute: 1000,
 	}
-	srv := api.New(cfg, am, slots.NewService(store), slog.Default())
+	srv := api.New(cfg, am, slips.NewService(store), slog.Default())
 	return srv.Handler(), tok
 }
 
@@ -62,7 +62,7 @@ func TestReadyz(t *testing.T) {
 func TestAuthRequired(t *testing.T) {
 	h, _ := setupAPI(t)
 	rr := httptest.NewRecorder()
-	h.ServeHTTP(rr, httptest.NewRequest(http.MethodGet, "/api/v1/slots", nil))
+	h.ServeHTTP(rr, httptest.NewRequest(http.MethodGet, "/api/v1/slips", nil))
 	if rr.Code != 401 {
 		t.Fatal(rr.Code)
 	}
@@ -79,7 +79,7 @@ func TestCreateAndGet(t *testing.T) {
 		"envelope_version":  1,
 	}
 	b, _ := json.Marshal(body)
-	req := httptest.NewRequest(http.MethodPost, "/api/v1/slots/text", bytes.NewReader(b))
+	req := httptest.NewRequest(http.MethodPost, "/api/v1/slips/text", bytes.NewReader(b))
 	req.Header.Set("Authorization", "Bearer "+tok)
 	req.Header.Set("Content-Type", "application/json")
 	rr := httptest.NewRecorder()
@@ -89,9 +89,9 @@ func TestCreateAndGet(t *testing.T) {
 	}
 	var meta map[string]any
 	json.Unmarshal(rr.Body.Bytes(), &meta)
-	slot := int64(meta["slot"].(float64))
+	slot := int64(meta["slip"].(float64))
 
-	req2 := httptest.NewRequest(http.MethodGet, "/api/v1/slots/99999", nil)
+	req2 := httptest.NewRequest(http.MethodGet, "/api/v1/slips/99999", nil)
 	req2.Header.Set("Authorization", "Bearer "+tok)
 	rr2 := httptest.NewRecorder()
 	h.ServeHTTP(rr2, req2)
@@ -99,7 +99,7 @@ func TestCreateAndGet(t *testing.T) {
 		t.Fatal(rr2.Code)
 	}
 
-	req3 := httptest.NewRequest(http.MethodGet, fmt.Sprintf("/api/v1/slots/%d/content", slot), nil)
+	req3 := httptest.NewRequest(http.MethodGet, fmt.Sprintf("/api/v1/slips/%d/content", slot), nil)
 	req3.Header.Set("Authorization", "Bearer "+tok)
 	rr3 := httptest.NewRecorder()
 	h.ServeHTTP(rr3, req3)
@@ -114,7 +114,7 @@ func TestCreateAndGet(t *testing.T) {
 
 func TestJSONError(t *testing.T) {
 	h, tok := setupAPI(t)
-	req := httptest.NewRequest(http.MethodPost, "/api/v1/slots/text", bytes.NewReader([]byte("{")))
+	req := httptest.NewRequest(http.MethodPost, "/api/v1/slips/text", bytes.NewReader([]byte("{")))
 	req.Header.Set("Authorization", "Bearer "+tok)
 	rr := httptest.NewRecorder()
 	h.ServeHTTP(rr, req)
@@ -130,7 +130,7 @@ func TestJSONError(t *testing.T) {
 
 func TestPathTraversalSlot(t *testing.T) {
 	h, tok := setupAPI(t)
-	req := httptest.NewRequest(http.MethodGet, "/api/v1/slots/../etc/passwd", nil)
+	req := httptest.NewRequest(http.MethodGet, "/api/v1/slips/../etc/passwd", nil)
 	req.Header.Set("Authorization", "Bearer "+tok)
 	rr := httptest.NewRecorder()
 	h.ServeHTTP(rr, req)
@@ -143,11 +143,11 @@ func TestFileStreaming(t *testing.T) {
 	h, tok := setupAPI(t)
 	payload := bytes.Repeat([]byte("Z"), 200)
 	sum := sha256.Sum256(payload)
-	req := httptest.NewRequest(http.MethodPost, "/api/v1/slots/file", bytes.NewReader(payload))
+	req := httptest.NewRequest(http.MethodPost, "/api/v1/slips/file", bytes.NewReader(payload))
 	req.Header.Set("Authorization", "Bearer "+tok)
 	req.Header.Set("Content-Type", "application/octet-stream")
-	req.Header.Set("X-Clippy-Encrypted-Filename", "Zm9v")
-	req.Header.Set("X-Clippy-Ciphertext-SHA256", hex.EncodeToString(sum[:]))
+	req.Header.Set("X-Slip-Encrypted-Filename", "Zm9v")
+	req.Header.Set("X-Slip-Ciphertext-SHA256", hex.EncodeToString(sum[:]))
 	req.ContentLength = int64(len(payload))
 	rr := httptest.NewRecorder()
 	h.ServeHTTP(rr, req)
@@ -156,8 +156,8 @@ func TestFileStreaming(t *testing.T) {
 	}
 	var meta map[string]any
 	json.Unmarshal(rr.Body.Bytes(), &meta)
-	slot := int64(meta["slot"].(float64))
-	req2 := httptest.NewRequest(http.MethodGet, fmt.Sprintf("/api/v1/slots/%d/content", slot), nil)
+	slot := int64(meta["slip"].(float64))
+	req2 := httptest.NewRequest(http.MethodGet, fmt.Sprintf("/api/v1/slips/%d/content", slot), nil)
 	req2.Header.Set("Authorization", "Bearer "+tok)
 	rr2 := httptest.NewRecorder()
 	h.ServeHTTP(rr2, req2)

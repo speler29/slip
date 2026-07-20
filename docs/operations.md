@@ -3,15 +3,15 @@
 ## Health
 
 ```bash
-curl -fsS https://clippy.example/healthz
-curl -fsS https://clippy.example/readyz
+curl -fsS https://slip.example/healthz
+curl -fsS https://slip.example/readyz
 docker compose ps
 ```
 
 ## Logs
 
 ```bash
-docker compose logs -f --tail=200 clippyd
+docker compose logs -f --tail=200 slipd
 ```
 
 Logs must never contain tokens, Authorization headers, bodies, or keys.
@@ -19,15 +19,15 @@ Logs must never contain tokens, Authorization headers, bodies, or keys.
 ## Token management
 
 ```bash
-docker compose exec clippyd clippyd token create --name phone
-docker compose exec clippyd clippyd token list
-docker compose exec clippyd clippyd token revoke <device-id>
+docker compose exec slipd slipd token create --name phone
+docker compose exec slipd slipd token list
+docker compose exec slipd slipd token revoke <device-id>
 ```
 
 ## Prune
 
 ```bash
-docker compose exec clippyd clippyd prune
+docker compose exec slipd slipd prune
 ```
 
 Expired slots (when retention > 0) are also pruned periodically inside the process.
@@ -36,8 +36,8 @@ Expired slots (when retention > 0) are also pruned periodically inside the proce
 
 ```bash
 ./scripts/backup-server.sh
-docker compose exec clippyd clippyd backup --output /data/backups/clippy-manual.tar
-docker compose exec clippyd clippyd backup verify /data/backups/clippy-manual.tar
+docker compose exec slipd slipd backup --output /data/backups/slip-manual.tar
+docker compose exec slipd slipd backup verify /data/backups/slip-manual.tar
 ```
 
 ## Restore

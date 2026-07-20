@@ -6,9 +6,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/speler29/clippy/internal/server"
-	"github.com/speler29/clippy/internal/slots"
-	"github.com/speler29/clippy/internal/storage"
+	"github.com/speler29/slip/internal/server"
+	"github.com/speler29/slip/internal/slips"
+	"github.com/speler29/slip/internal/storage"
 )
 
 func TestBackupVerifyRestore(t *testing.T) {
@@ -17,10 +17,10 @@ func TestBackupVerifyRestore(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	svc := slots.NewService(store)
+	svc := slips.NewService(store)
 	ctx := context.Background()
-	_, err = svc.CreateText(ctx, 100, slots.CreateTextInput{
-		Type: slots.TypeText, Payload: []byte("cipher"), EnvelopeVersion: 1,
+	_, err = svc.CreateText(ctx, 100, slips.CreateTextInput{
+		Type: slips.TypeText, Payload: []byte("cipher"), EnvelopeVersion: 1,
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -42,7 +42,7 @@ func TestBackupVerifyRestore(t *testing.T) {
 	if err := server.RestoreToEmpty(bak, restoreDir); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := os.Stat(filepath.Join(restoreDir, "db", "clippy.sqlite")); err != nil {
+	if _, err := os.Stat(filepath.Join(restoreDir, "db", "slip.sqlite")); err != nil {
 		t.Fatal(err)
 	}
 

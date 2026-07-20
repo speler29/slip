@@ -34,7 +34,7 @@ func Open(dataDir string) (*Store, error) {
 		}
 	}
 
-	dbPath := filepath.Join(dataDir, "db", "clippy.sqlite")
+	dbPath := filepath.Join(dataDir, "db", "slip.sqlite")
 	dsn := fmt.Sprintf("file:%s?_pragma=busy_timeout(5000)&_pragma=journal_mode(WAL)&_pragma=foreign_keys(1)", dbPath)
 	db, err := sql.Open("sqlite", dsn)
 	if err != nil {

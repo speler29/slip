@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Create a consistent Clippy application backup on the host.
+# Create a consistent Slip application backup on the host.
 # Designed so Restic (or other host backup tools) can pick up /data/backups.
 set -euo pipefail
 
@@ -13,17 +13,17 @@ if [[ -f .env ]]; then
   set +a
 fi
 
-DATA_DIR="${CLIPPY_DATA_DIR:-./data}"
+DATA_DIR="${SLIP_DATA_DIR:-./data}"
 OUT="${1:-}"
 
-if docker compose ps --status running 2>/dev/null | grep -q clippyd; then
+if docker compose ps --status running 2>/dev/null | grep -q slipd; then
   if [[ -n "$OUT" ]]; then
-    docker compose exec -T clippyd clippyd backup --output "$OUT"
+    docker compose exec -T slipd slipd backup --output "$OUT"
   else
-    docker compose exec -T clippyd clippyd backup
+    docker compose exec -T slipd slipd backup
   fi
 else
-  echo "clippyd is not running; refusing to backup inconsistent live DB without container lock" >&2
+  echo "slipd is not running; refusing to backup inconsistent live DB without container lock" >&2
   exit 1
 fi
 

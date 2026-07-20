@@ -1,10 +1,10 @@
 services:
-  clippyd:
+  slipd:
     build:
       context: ..
       dockerfile: deploy/Dockerfile
-    image: clippy:local
-    container_name: clippyd
+    image: slip:local
+    container_name: slipd
     restart: unless-stopped
     read_only: true
     tmpfs:
@@ -16,21 +16,21 @@ services:
     env_file:
       - ../.env
     environment:
-      CLIPPY_DATA_DIR: /data
-      CLIPPY_LISTEN_ADDR: ":8080"
-      CLIPPY_PUBLIC_URL: ${CLIPPY_PUBLIC_URL:-https://clippy.io.speler29.nl}
+      SLIP_DATA_DIR: /data
+      SLIP_LISTEN_ADDR: ":8080"
+      SLIP_PUBLIC_URL: ${SLIP_PUBLIC_URL:-https://slip.io.speler29.nl}
     volumes:
-      - ${CLIPPY_DATA_DIR:-/srv/data/apps/clippy}:/data
+      - ${SLIP_DATA_DIR:-/srv/data/slip}:/data
     networks:
       - proxy
     labels:
       - "traefik.enable=true"
       - "traefik.docker.network=proxy"
-      - "traefik.http.routers.clippy.rule=Host(`clippy.io.speler29.nl`)"
-      - "traefik.http.routers.clippy.entrypoints=websecure"
-      - "traefik.http.routers.clippy.tls=true"
-      - "traefik.http.routers.clippy.tls.certresolver=letsencrypt"
-      - "traefik.http.services.clippy.loadbalancer.server.port=8080"
+      - "traefik.http.routers.slip.rule=Host(`slip.io.speler29.nl`)"
+      - "traefik.http.routers.slip.entrypoints=websecure"
+      - "traefik.http.routers.slip.tls=true"
+      - "traefik.http.routers.slip.tls.certresolver=letsencrypt"
+      - "traefik.http.services.slip.loadbalancer.server.port=8080"
     logging:
       driver: json-file
       options:

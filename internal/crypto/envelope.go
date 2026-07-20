@@ -1,4 +1,4 @@
-// Package crypto implements client-side AEAD encryption for Clippy slots.
+// Package crypto implements client-side AEAD encryption for Slip slips.
 // The server never sees plaintext content or the encryption key.
 package crypto
 

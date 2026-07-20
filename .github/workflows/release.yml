@@ -24,20 +24,20 @@ jobs:
           BUILD_DATE=$(date -u +%Y-%m-%dT%H:%M:%SZ)
           LDFLAGS="-s -w -X main.version=${VERSION} -X main.commit=${COMMIT} -X main.buildDate=${BUILD_DATE}"
           mkdir -p dist
-          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags "$LDFLAGS" -o dist/clippy_linux_amd64 ./cmd/clippy
-          CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -ldflags "$LDFLAGS" -o dist/clippy_linux_arm64 ./cmd/clippy
-          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "$LDFLAGS" -o dist/clippy_windows_amd64.exe ./cmd/clippy
-          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags "$LDFLAGS" -o dist/clippyd_linux_amd64 ./cmd/clippyd
-          CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -ldflags "$LDFLAGS" -o dist/clippyd_linux_arm64 ./cmd/clippyd
-          cd dist && sha256sum clippy_linux_amd64 clippy_linux_arm64 clippy_windows_amd64.exe clippyd_linux_amd64 clippyd_linux_arm64 > SHA256SUMS
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags "$LDFLAGS" -o dist/slip_linux_amd64 ./cmd/slip
+          CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -ldflags "$LDFLAGS" -o dist/slip_linux_arm64 ./cmd/slip
+          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "$LDFLAGS" -o dist/slip_windows_amd64.exe ./cmd/slip
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags "$LDFLAGS" -o dist/slipd_linux_amd64 ./cmd/slipd
+          CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -ldflags "$LDFLAGS" -o dist/slipd_linux_arm64 ./cmd/slipd
+          cd dist && sha256sum slip_linux_amd64 slip_linux_arm64 slip_windows_amd64.exe slipd_linux_amd64 slipd_linux_arm64 > SHA256SUMS
       - name: Upload release
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            dist/clippy_linux_amd64
-            dist/clippy_linux_arm64
-            dist/clippy_windows_amd64.exe
-            dist/clippyd_linux_amd64
-            dist/clippyd_linux_arm64
+            dist/slip_linux_amd64
+            dist/slip_linux_arm64
+            dist/slip_windows_amd64.exe
+            dist/slipd_linux_amd64
+            dist/slipd_linux_arm64
             dist/SHA256SUMS
           generate_release_notes: true

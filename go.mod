@@ -1,4 +1,4 @@
-module github.com/speler29/clippy
+module github.com/speler29/slip
 
 go 1.25.0
 

@@ -1,13 +1,13 @@
-# Install clippy CLI from GitHub Releases (Windows).
-# Default: %LOCALAPPDATA%\Programs\Clippy\clippy.exe
+# Install slip CLI from GitHub Releases (Windows).
+# Default: %LOCALAPPDATA%\Programs\Slip\slip.exe
 param(
-  [string]$Repo = "speler29/clippy",
+  [string]$Repo = "speler29/slip",
   [string]$Version = "",
-  [string]$InstallDir = "$env:LOCALAPPDATA\Programs\Clippy"
+  [string]$InstallDir = "$env:LOCALAPPDATA\Programs\Slip"
 )
 
 $ErrorActionPreference = "Stop"
-$Asset = "clippy_windows_amd64.exe"
+$Asset = "slip_windows_amd64.exe"
 
 if ($Version) {
   $Base = "https://github.com/$Repo/releases/download/$Version"
@@ -28,14 +28,14 @@ try {
   }
 
   New-Item -ItemType Directory -Force -Path $InstallDir | Out-Null
-  $Target = Join-Path $InstallDir "clippy.exe"
+  $Target = Join-Path $InstallDir "slip.exe"
   if (Test-Path $Target) {
     Move-Item -Force $Target "$Target.bak"
   }
   Copy-Item "$Tmp\$Asset" $Target
   Write-Host "Installed: $Target"
   Write-Host "Add this directory to PATH if needed."
-  Write-Host "Config is never overwritten. Run: clippy configure"
+  Write-Host "Config is never overwritten. Run: slip configure"
 }
 finally {
   Remove-Item -Recurse -Force $Tmp

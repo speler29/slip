@@ -12,12 +12,12 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/speler29/clippy/internal/api"
-	"github.com/speler29/clippy/internal/auth"
-	"github.com/speler29/clippy/internal/config"
-	"github.com/speler29/clippy/internal/server"
-	"github.com/speler29/clippy/internal/slots"
-	"github.com/speler29/clippy/internal/storage"
+	"github.com/speler29/slip/internal/api"
+	"github.com/speler29/slip/internal/auth"
+	"github.com/speler29/slip/internal/config"
+	"github.com/speler29/slip/internal/server"
+	"github.com/speler29/slip/internal/slips"
+	"github.com/speler29/slip/internal/storage"
 )
 
 var (
@@ -30,7 +30,7 @@ func main() {
 	if len(os.Args) > 1 {
 		switch os.Args[1] {
 		case "version", "--version":
-			fmt.Printf("clippyd %s (commit %s, built %s)\n", version, commit, buildDate)
+			fmt.Printf("slipd %s (commit %s, built %s)\n", version, commit, buildDate)
 			return
 		case "token":
 			if err := cmdToken(os.Args[2:]); err != nil {
@@ -78,7 +78,7 @@ func cmdServe() error {
 	defer store.Close()
 
 	am := auth.NewManager(store.DB)
-	ss := slots.NewService(store)
+	ss := slips.NewService(store)
 	apiSrv := api.New(cfg, am, ss, log)
 
 	httpSrv := &http.Server{
@@ -107,7 +107,7 @@ func cmdServe() error {
 	}
 
 	go func() {
-		log.Info("clippyd listening", "addr", cfg.ListenAddr, "version", version)
+		log.Info("slipd listening", "addr", cfg.ListenAddr, "version", version)
 		if err := httpSrv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 			log.Error("server failed", "err", err)
 			os.Exit(1)
@@ -124,7 +124,7 @@ func cmdServe() error {
 
 func cmdToken(args []string) error {
 	if len(args) < 1 {
-		return fmt.Errorf("usage: clippyd token create|list|revoke")
+		return fmt.Errorf("usage: slipd token create|list|revoke")
 	}
 	store, _, err := openStore()
 	if err != nil {
@@ -160,7 +160,7 @@ func cmdToken(args []string) error {
 		return nil
 	case "revoke":
 		if len(args) < 2 {
-			return fmt.Errorf("usage: clippyd token revoke <device-id>")
+			return fmt.Errorf("usage: slipd token revoke <device-id>")
 		}
 		if err := am.Revoke(ctx, args[1]); err != nil {
 			return err
@@ -178,7 +178,7 @@ func cmdPrune() error {
 		return err
 	}
 	defer store.Close()
-	ss := slots.NewService(store)
+	ss := slips.NewService(store)
 	n, err := ss.PruneExpired(context.Background())
 	if err != nil {
 		return err
@@ -190,7 +190,7 @@ func cmdPrune() error {
 func cmdBackup(args []string) error {
 	if len(args) > 0 && args[0] == "verify" {
 		if len(args) < 2 {
-			return fmt.Errorf("usage: clippyd backup verify <file>")
+			return fmt.Errorf("usage: slipd backup verify <file>")
 		}
 		return server.VerifyBackup(args[1])
 	}
@@ -205,12 +205,12 @@ func cmdBackup(args []string) error {
 		return err
 	}
 	defer store.Close()
-	ss := slots.NewService(store)
+	ss := slips.NewService(store)
 
 	path := *out
 	if path == "" {
 		path = filepath.Join(cfg.DataDir, "backups",
-			fmt.Sprintf("clippy-%s.tar", time.Now().UTC().Format("20060102-150405")))
+			fmt.Sprintf("slip-%s.tar", time.Now().UTC().Format("20060102-150405")))
 	}
 	if err := server.Backup(context.Background(), store, ss, path); err != nil {
 		return err

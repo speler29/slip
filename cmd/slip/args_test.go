@@ -26,12 +26,27 @@ func TestParseCopyNoText(t *testing.T) {
 }
 
 func TestParseCopyHidden(t *testing.T) {
-	opt, err := parseArgs([]string{"-c", "-H"})
+	opt, err := parseArgs([]string{"-c", "-h"})
 	if err != nil {
 		t.Fatal(err)
 	}
 	if opt.Op != OpCopy || !opt.Hidden || opt.HasText {
-		t.Fatalf("hidden should not consume -H as text: %+v", opt)
+		t.Fatalf("hidden should not consume -h as text: %+v", opt)
+	}
+}
+
+func TestHelpOnlyLong(t *testing.T) {
+	opt, err := parseArgs([]string{"--help"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if opt.Op != OpHelp {
+		t.Fatalf("%+v", opt)
+	}
+	// -h alone with copy is hidden, not help
+	opt, err = parseArgs([]string{"-c", "-h"})
+	if err != nil || !opt.Hidden || opt.Op != OpCopy {
+		t.Fatalf("%+v %v", opt, err)
 	}
 }
 

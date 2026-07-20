@@ -1,4 +1,4 @@
-package slots
+package slips
 
 import (
 	"context"
@@ -14,7 +14,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/speler29/clippy/internal/storage"
+	"github.com/speler29/slip/internal/storage"
 )
 
 var (
@@ -49,7 +49,7 @@ type Slot struct {
 	EnvelopeVersion   int
 }
 
-// CreateTextInput for text/hidden slots.
+// CreateTextInput for text/hidden slips.
 type CreateTextInput struct {
 	Type             Type
 	Payload          []byte
@@ -60,7 +60,7 @@ type CreateTextInput struct {
 	RetentionDays    int
 }
 
-// CreateFileInput for file slots.
+// CreateFileInput for file slips.
 type CreateFileInput struct {
 	EncryptedFilename []byte
 	EncryptedExcerpt  []byte // usually empty or encrypted meta

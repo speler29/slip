@@ -16,7 +16,7 @@ import (
 	"time"
 )
 
-// Client talks to the Clippy API.
+// Client talks to the Slip API.
 type Client struct {
 	BaseURL string
 	Token   string
@@ -33,7 +33,7 @@ func New(baseURL, token string) *Client {
 
 // SlotMeta is the encrypted metadata returned by the API.
 type SlotMeta struct {
-	Slot              int64  `json:"slot"`
+	Slot              int64  `json:"slip"`
 	Type              string `json:"type"`
 	CiphertextSize    int64  `json:"ciphertext_size"`
 	CiphertextSHA256  string `json:"ciphertext_sha256"`
@@ -107,7 +107,7 @@ func (c *Client) CreateText(ctx context.Context, typ string, payload, excerpt []
 		body["excerpt"] = base64.StdEncoding.EncodeToString(excerpt)
 	}
 	b, _ := json.Marshal(body)
-	resp, err := c.do(ctx, http.MethodPost, "/api/v1/slots/text", bytes.NewReader(b), "application/json")
+	resp, err := c.do(ctx, http.MethodPost, "/api/v1/slips/text", bytes.NewReader(b), "application/json")
 	if err != nil {
 		return nil, err
 	}
@@ -148,7 +148,7 @@ func (c *Client) CreateFile(ctx context.Context, encPath string, encFilename, ex
 	if err := w.Close(); err != nil {
 		return nil, err
 	}
-	resp, err := c.do(ctx, http.MethodPost, "/api/v1/slots/file", &buf, w.FormDataContentType())
+	resp, err := c.do(ctx, http.MethodPost, "/api/v1/slips/file", &buf, w.FormDataContentType())
 	if err != nil {
 		return nil, err
 	}
@@ -164,7 +164,7 @@ func (c *Client) CreateFile(ctx context.Context, encPath string, encFilename, ex
 }
 
 func (c *Client) List(ctx context.Context, limit, offset int) ([]SlotMeta, error) {
-	path := fmt.Sprintf("/api/v1/slots?limit=%d&offset=%d", limit, offset)
+	path := fmt.Sprintf("/api/v1/slips?limit=%d&offset=%d", limit, offset)
 	resp, err := c.do(ctx, http.MethodGet, path, nil, "")
 	if err != nil {
 		return nil, err
@@ -174,7 +174,7 @@ func (c *Client) List(ctx context.Context, limit, offset int) ([]SlotMeta, error
 	}
 	defer resp.Body.Close()
 	var out struct {
-		Slots []SlotMeta `json:"slots"`
+		Slots []SlotMeta `json:"slips"`
 	}
 	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
 		return nil, err
@@ -183,7 +183,7 @@ func (c *Client) List(ctx context.Context, limit, offset int) ([]SlotMeta, error
 }
 
 func (c *Client) Get(ctx context.Context, num int64) (*SlotMeta, error) {
-	resp, err := c.do(ctx, http.MethodGet, fmt.Sprintf("/api/v1/slots/%d", num), nil, "")
+	resp, err := c.do(ctx, http.MethodGet, fmt.Sprintf("/api/v1/slips/%d", num), nil, "")
 	if err != nil {
 		return nil, err
 	}
@@ -199,7 +199,7 @@ func (c *Client) Get(ctx context.Context, num int64) (*SlotMeta, error) {
 }
 
 func (c *Client) Recent(ctx context.Context, position int) (*SlotMeta, error) {
-	resp, err := c.do(ctx, http.MethodGet, fmt.Sprintf("/api/v1/slots/recent/%d", position), nil, "")
+	resp, err := c.do(ctx, http.MethodGet, fmt.Sprintf("/api/v1/slips/recent/%d", position), nil, "")
 	if err != nil {
 		return nil, err
 	}
@@ -219,7 +219,7 @@ func (c *Client) Content(ctx context.Context, num int64) (io.ReadCloser, *SlotMe
 	if err != nil {
 		return nil, nil, err
 	}
-	resp, err := c.do(ctx, http.MethodGet, fmt.Sprintf("/api/v1/slots/%d/content", num), nil, "")
+	resp, err := c.do(ctx, http.MethodGet, fmt.Sprintf("/api/v1/slips/%d/content", num), nil, "")
 	if err != nil {
 		return nil, nil, err
 	}
@@ -230,7 +230,7 @@ func (c *Client) Content(ctx context.Context, num int64) (io.ReadCloser, *SlotMe
 }
 
 func (c *Client) Delete(ctx context.Context, num int64) error {
-	resp, err := c.do(ctx, http.MethodDelete, fmt.Sprintf("/api/v1/slots/%d", num), nil, "")
+	resp, err := c.do(ctx, http.MethodDelete, fmt.Sprintf("/api/v1/slips/%d", num), nil, "")
 	if err != nil {
 		return err
 	}

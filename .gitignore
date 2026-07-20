@@ -14,3 +14,6 @@ bin/
 *.exe
 *.test
 /tmp/
+
+# never commit host secrets
+/srv/secrets/

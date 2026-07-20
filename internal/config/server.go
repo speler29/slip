@@ -7,7 +7,7 @@ import (
 	"time"
 )
 
-// ServerConfig holds clippyd runtime settings from environment.
+// ServerConfig holds slipd runtime settings from environment.
 type ServerConfig struct {
 	ListenAddr           string
 	DataDir              string
@@ -25,17 +25,17 @@ type ServerConfig struct {
 // LoadServer loads server config from environment with defaults.
 func LoadServer() ServerConfig {
 	return ServerConfig{
-		ListenAddr:           env("CLIPPY_LISTEN_ADDR", ":8080"),
-		DataDir:              env("CLIPPY_DATA_DIR", "./data"),
-		MaxTextBytes:         envInt64("CLIPPY_MAX_TEXT_BYTES", 1048576),
-		MaxFileBytes:         envInt64("CLIPPY_MAX_FILE_BYTES", 104857600),
-		MaxSlots:             int(envInt64("CLIPPY_MAX_SLOTS", 1000)),
-		DefaultRetentionDays: int(envInt64("CLIPPY_DEFAULT_RETENTION_DAYS", 30)),
-		LogLevel:             env("CLIPPY_LOG_LEVEL", "info"),
-		PublicURL:            env("CLIPPY_PUBLIC_URL", ""),
-		RequestTimeout:       time.Duration(envInt64("CLIPPY_REQUEST_TIMEOUT_SEC", 120)) * time.Second,
-		RateLimitPerMinute:   int(envInt64("CLIPPY_RATE_LIMIT_PER_MIN", 120)),
-		PruneInterval:        time.Duration(envInt64("CLIPPY_PRUNE_INTERVAL_MIN", 60)) * time.Minute,
+		ListenAddr:           env("SLIP_LISTEN_ADDR", ":8080"),
+		DataDir:              env("SLIP_DATA_DIR", "./data"),
+		MaxTextBytes:         envInt64("SLIP_MAX_TEXT_BYTES", 1048576),
+		MaxFileBytes:         envInt64("SLIP_MAX_FILE_BYTES", 104857600),
+		MaxSlots:             int(envInt64("SLIP_MAX_SLOTS", 1000)),
+		DefaultRetentionDays: int(envInt64("SLIP_DEFAULT_RETENTION_DAYS", 30)),
+		LogLevel:             env("SLIP_LOG_LEVEL", "info"),
+		PublicURL:            env("SLIP_PUBLIC_URL", ""),
+		RequestTimeout:       time.Duration(envInt64("SLIP_REQUEST_TIMEOUT_SEC", 120)) * time.Second,
+		RateLimitPerMinute:   int(envInt64("SLIP_RATE_LIMIT_PER_MIN", 120)),
+		PruneInterval:        time.Duration(envInt64("SLIP_PRUNE_INTERVAL_MIN", 60)) * time.Minute,
 	}
 }
 
@@ -71,14 +71,14 @@ func ConfigPath() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return fmt.Sprintf("%s/clippy/config.toml", dir), nil
+	return fmt.Sprintf("%s/slip/config.toml", dir), nil
 }
 
-// ConfigDir returns the clippy config directory.
+// ConfigDir returns the slip config directory.
 func ConfigDir() (string, error) {
 	dir, err := os.UserConfigDir()
 	if err != nil {
 		return "", err
 	}
-	return fmt.Sprintf("%s/clippy", dir), nil
+	return fmt.Sprintf("%s/slip", dir), nil
 }

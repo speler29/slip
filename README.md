@@ -1,32 +1,33 @@
-# Clippy
+# Slip
 
-Personal encrypted remote clipboard and file-slot service.
+Personal encrypted remote clipboard and file-slip service.
 
-Clippy lets you push text, hidden secrets, and files from one machine and pull them on another — with **client-side encryption**. The server stores only ciphertext.
+Slip lets you push text, hidden secrets, and files from one machine and pull them on another — with **client-side encryption**. The server stores only ciphertext.
 
-> **Warning:** If you lose your encryption key, stored content cannot be recovered.  
-> **Note:** “Clippy” is also associated with Microsoft’s Office assistant. Consider a unique name before a wide public release.
+You create a **slip** (text, hidden, or file). Each slip gets an ascending number. Slips are never silently overwritten.
+
+> **Warning:** If you lose your encryption key, stored content cannot be recovered.
 
 ## Quick start (client)
 
 ```bash
-# Install (Linux)
+# Install (Linux) → /usr/local/bin/slip or ~/.local/bin/slip
 ./scripts/install-linux.sh
 
-clippy configure
-clippy -c "hello from this machine"
-clippy -l
-clippy -r
+slip configure
+slip -c "hello from this machine"
+slip -l
+slip -r
 ```
 
 ## Quick start (self-host)
 
 ```bash
 git clone <repository>
-cd clippy
+cd slip
 cp .env.example .env
 docker compose up -d --build
-docker compose exec clippyd clippyd token create --name workstation
+docker compose exec slipd slipd token create --name workstation
 ```
 
 Default API listen: `127.0.0.1:8080`.
@@ -34,92 +35,48 @@ Default API listen: `127.0.0.1:8080`.
 ## Architecture
 
 ```text
-clippy CLI  --HTTPS-->  clippyd  -->  SQLite + encrypted objects
+slip CLI  --HTTPS-->  slipd  -->  SQLite + encrypted objects
 ```
-
-- Go CLI for Linux and Windows
-- Go API server (`clippyd`)
-- Monotonic slots for text / hidden / file
-- Device bearer tokens (hashed at rest)
-- Shared client-side encryption key per installation
 
 ## Client install
 
-- Linux: `scripts/install-linux.sh` → `~/.local/bin/clippy`
-- Windows: `scripts/install-windows.ps1` → `%LOCALAPPDATA%\Programs\Clippy\clippy.exe`
-- Or build: `go build -o clippy ./cmd/clippy`
-
-Config path:
-
-- Linux: `~/.config/clippy/config.toml` (mode `0600`)
-- Windows: `%APPDATA%\clippy\config.toml`
+- Linux: `scripts/install-linux.sh` → `~/.local/bin/slip` (or `/usr/local/bin/slip` with `--system`)
+- Windows: `scripts/install-windows.ps1` → `%LOCALAPPDATA%\Programs\Slip\slip.exe`
+- Config: `~/.config/slip/config.toml` / `%APPDATA%\Slip\config.toml` (mode `0600`)
 
 ```toml
-server = "https://clippy.io.speler29.nl"
+server = "https://slip.io.speler29.nl"
 device_token = "..."
 encryption_key = "..."
 ```
 
-## First device token
-
-```bash
-docker compose exec clippyd clippyd token create --name laptop
-```
-
-The plaintext token is shown **once**. Then run `clippy configure` on the client.
-
-For a second device, create another token and **import the same encryption key** (`clippy key export` / `clippy key import`).
-
 ## Examples
 
 ```bash
-clippy -c "string A"                 # text slot
-printf '%s' "$PASSWORD" | clippy -c -H
-clippy -u backup.tar.gz
-clippy -p 42                         # paste text to stdout
-clippy -p 42 --stdout                # hidden → stdout (explicit)
-clippy -r 2                          # second most recent
-clippy -l --length 200
-clippy -s 41
-clippy -d 42 --yes
+slip -c "string A"
+printf '%s' "$PASSWORD" | slip -c -h
+slip -u backup.tar.gz
+slip -p 42
+slip -p 42 --stdout          # hidden → stdout (explicit)
+slip -r 2
+slip -l --length 200
+slip -s 41
+slip -d 42 --yes
+slip --help
 ```
 
-## Encryption model
+Note: `-h` means **hidden**. Help is only `slip --help`.
 
-All content is encrypted on the client with **XChaCha20-Poly1305** before upload. Files use a chunked AEAD format. The server never receives the encryption key and cannot decrypt payloads, excerpts, filenames, or plaintext hashes.
+## Encryption
 
-See [docs/encryption.md](docs/encryption.md).
+All content is encrypted on the client with **XChaCha20-Poly1305** before upload. See [docs/encryption.md](docs/encryption.md).
 
 ## Backup
 
 ```bash
-docker compose exec clippyd clippyd backup
-docker compose exec clippyd clippyd backup verify /data/backups/clippy-….tar
+docker compose exec slipd slipd backup
 ./scripts/backup-server.sh
 ```
-
-## Update
-
-```bash
-git pull
-docker compose up -d --build
-```
-
-## Remove
-
-```bash
-docker compose down
-# data remains in CLIPPY_DATA_DIR until you delete it deliberately
-```
-
-## Limits (defaults)
-
-| Setting | Default |
-|---------|---------|
-| Max text | 1 MiB |
-| Max file | 100 MiB |
-| Max slots | 1000 |
-| Retention | 30 days (`0` = never auto-expire) |
 
 ## Documentation
 

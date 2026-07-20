@@ -26,8 +26,8 @@ jobs:
       - name: test
         run: go test ./...
       - name: build linux amd64
-        run: GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -o dist/clippy_linux_amd64 ./cmd/clippy && GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -o dist/clippyd_linux_amd64 ./cmd/clippyd
+        run: GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -o dist/slip_linux_amd64 ./cmd/slip && GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -o dist/slipd_linux_amd64 ./cmd/slipd
       - name: build linux arm64
-        run: GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -o dist/clippy_linux_arm64 ./cmd/clippy && GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -o dist/clippyd_linux_arm64 ./cmd/clippyd
+        run: GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -o dist/slip_linux_arm64 ./cmd/slip && GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -o dist/slipd_linux_arm64 ./cmd/slipd
       - name: build windows amd64
-        run: GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -o dist/clippy_windows_amd64.exe ./cmd/clippy
+        run: GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -o dist/slip_windows_amd64.exe ./cmd/slip

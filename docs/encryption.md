@@ -3,7 +3,7 @@
 ## Threat model
 
 **Trusted:** client devices that share the encryption key.  
-**Untrusted:** the Clippy server operator, network observers, stolen disk images of `/data`.
+**Untrusted:** the Slip server operator, network observers, stolen disk images of `/data`.
 
 The server authenticates devices and stores opaque ciphertext. It must not be able to decrypt content.
 
@@ -33,9 +33,9 @@ The server authenticates devices and stores opaque ciphertext. It must not be ab
 ## Key handling
 
 ```bash
-clippy key generate
-clippy key export
-clippy key import
+slip key generate
+slip key export
+slip key import
 ```
 
 Config file mode `0600` on Unix.

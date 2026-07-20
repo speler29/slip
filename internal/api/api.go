@@ -15,23 +15,23 @@ import (
 	"sync"
 	"time"
 
-	"github.com/speler29/clippy/internal/auth"
-	"github.com/speler29/clippy/internal/config"
-	"github.com/speler29/clippy/internal/slots"
+	"github.com/speler29/slip/internal/auth"
+	"github.com/speler29/slip/internal/config"
+	"github.com/speler29/slip/internal/slips"
 )
 
 // Server wires HTTP handlers.
 type Server struct {
 	Cfg   config.ServerConfig
 	Auth  *auth.Manager
-	Slots *slots.Service
+	Slots *slips.Service
 	Log   *slog.Logger
 	ready bool
 	mu    sync.RWMutex
 	limit *rateLimiter
 }
 
-func New(cfg config.ServerConfig, am *auth.Manager, ss *slots.Service, log *slog.Logger) *Server {
+func New(cfg config.ServerConfig, am *auth.Manager, ss *slips.Service, log *slog.Logger) *Server {
 	if log == nil {
 		log = slog.Default()
 	}
@@ -49,17 +49,17 @@ func (s *Server) Handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", s.handleHealthz)
 	mux.HandleFunc("GET /readyz", s.handleReadyz)
-	mux.HandleFunc("POST /api/v1/slots/text", s.auth(s.handleCreateText))
-	mux.HandleFunc("POST /api/v1/slots/file", s.auth(s.handleCreateFile))
-	mux.HandleFunc("GET /api/v1/slots", s.auth(s.handleList))
+	mux.HandleFunc("POST /api/v1/slips/text", s.auth(s.handleCreateText))
+	mux.HandleFunc("POST /api/v1/slips/file", s.auth(s.handleCreateFile))
+	mux.HandleFunc("GET /api/v1/slips", s.auth(s.handleList))
 	// Manual dispatch avoids ServeMux wildcard conflicts between
 	// /slots/recent/{position} and /slots/{slot}/content.
-	mux.HandleFunc("/api/v1/slots/", s.auth(s.dispatchSlotPath))
+	mux.HandleFunc("/api/v1/slips/", s.auth(s.dispatchSlotPath))
 	return s.middleware(mux)
 }
 
 func (s *Server) dispatchSlotPath(w http.ResponseWriter, r *http.Request) {
-	path := strings.TrimPrefix(r.URL.Path, "/api/v1/slots/")
+	path := strings.TrimPrefix(r.URL.Path, "/api/v1/slips/")
 	path = strings.Trim(path, "/")
 	parts := strings.Split(path, "/")
 	if len(parts) == 0 || parts[0] == "" {
@@ -194,8 +194,8 @@ func (s *Server) handleCreateText(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusBadRequest, "invalid json")
 		return
 	}
-	typ := slots.Type(req.Type)
-	if typ != slots.TypeText && typ != slots.TypeHidden {
+	typ := slips.Type(req.Type)
+	if typ != slips.TypeText && typ != slips.TypeHidden {
 		writeErr(w, http.StatusBadRequest, "type must be text or hidden")
 		return
 	}
@@ -219,12 +219,12 @@ func (s *Server) handleCreateText(w http.ResponseWriter, r *http.Request) {
 		envVer = 1
 	}
 	dev := deviceFrom(r.Context())
-	slot, err := s.Slots.CreateText(r.Context(), s.Cfg.MaxSlots, slots.CreateTextInput{
+	slot, err := s.Slots.CreateText(r.Context(), s.Cfg.MaxSlots, slips.CreateTextInput{
 		Type: typ, Payload: payload, EncryptedExcerpt: excerpt,
 		CiphertextSHA256: hash, CreatorDeviceID: dev.ID,
 		EnvelopeVersion: envVer, RetentionDays: s.Cfg.DefaultRetentionDays,
 	})
-	if errors.Is(err, slots.ErrLimitReached) {
+	if errors.Is(err, slips.ErrLimitReached) {
 		writeErr(w, http.StatusInsufficientStorage, "max slots reached")
 		return
 	}
@@ -271,13 +271,13 @@ func (s *Server) handleCreateFile(w http.ResponseWriter, r *http.Request) {
 	}
 	dev := deviceFrom(r.Context())
 	limited := io.LimitReader(file, s.Cfg.MaxFileBytes+1)
-	slot, err := s.Slots.CreateFileFromReader(r.Context(), s.Cfg.MaxSlots, slots.CreateFileInput{
+	slot, err := s.Slots.CreateFileFromReader(r.Context(), s.Cfg.MaxSlots, slips.CreateFileInput{
 		EncryptedFilename: filenameEnc, EncryptedExcerpt: excerpt,
 		CiphertextSize: sizeHint, CiphertextSHA256: hash,
 		CreatorDeviceID: dev.ID, EnvelopeVersion: envVer,
 		RetentionDays: s.Cfg.DefaultRetentionDays,
 	}, limited)
-	if errors.Is(err, slots.ErrLimitReached) {
+	if errors.Is(err, slips.ErrLimitReached) {
 		writeErr(w, http.StatusInsufficientStorage, "max slots reached")
 		return
 	}
@@ -299,14 +299,14 @@ func (s *Server) handleCreateFile(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleCreateFileRaw(w http.ResponseWriter, r *http.Request) {
-	filenameEnc, _ := decodeB64(r.Header.Get("X-Clippy-Encrypted-Filename"))
-	excerpt, _ := decodeB64(r.Header.Get("X-Clippy-Excerpt"))
-	hash, err := decodeHex(r.Header.Get("X-Clippy-Ciphertext-SHA256"))
+	filenameEnc, _ := decodeB64(r.Header.Get("X-Slip-Encrypted-Filename"))
+	excerpt, _ := decodeB64(r.Header.Get("X-Slip-Excerpt"))
+	hash, err := decodeHex(r.Header.Get("X-Slip-Ciphertext-SHA256"))
 	if err != nil {
 		writeErr(w, http.StatusBadRequest, "invalid sha256")
 		return
 	}
-	envVer, _ := strconv.Atoi(r.Header.Get("X-Clippy-Envelope-Version"))
+	envVer, _ := strconv.Atoi(r.Header.Get("X-Slip-Envelope-Version"))
 	if envVer == 0 {
 		envVer = 1
 	}
@@ -317,13 +317,13 @@ func (s *Server) handleCreateFileRaw(w http.ResponseWriter, r *http.Request) {
 	}
 	dev := deviceFrom(r.Context())
 	limited := io.LimitReader(r.Body, s.Cfg.MaxFileBytes+1)
-	slot, err := s.Slots.CreateFileFromReader(r.Context(), s.Cfg.MaxSlots, slots.CreateFileInput{
+	slot, err := s.Slots.CreateFileFromReader(r.Context(), s.Cfg.MaxSlots, slips.CreateFileInput{
 		EncryptedFilename: filenameEnc, EncryptedExcerpt: excerpt,
 		CiphertextSize: sizeHint, CiphertextSHA256: hash,
 		CreatorDeviceID: dev.ID, EnvelopeVersion: envVer,
 		RetentionDays: s.Cfg.DefaultRetentionDays,
 	}, limited)
-	if errors.Is(err, slots.ErrLimitReached) {
+	if errors.Is(err, slips.ErrLimitReached) {
 		writeErr(w, http.StatusInsufficientStorage, "max slots reached")
 		return
 	}
@@ -350,7 +350,7 @@ func (s *Server) handleList(w http.ResponseWriter, r *http.Request) {
 	for i := range list {
 		items = append(items, slotMetaJSON(&list[i]))
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"slots": items, "limit": limit, "offset": offset})
+	writeJSON(w, http.StatusOK, map[string]any{"slips": items, "limit": limit, "offset": offset})
 }
 
 func (s *Server) handleGet(w http.ResponseWriter, r *http.Request) {
@@ -360,7 +360,7 @@ func (s *Server) handleGet(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	slot, err := s.Slots.GetByNumber(r.Context(), num)
-	if errors.Is(err, slots.ErrNotFound) {
+	if errors.Is(err, slips.ErrNotFound) {
 		writeErr(w, http.StatusNotFound, "slot not found")
 		return
 	}
@@ -378,7 +378,7 @@ func (s *Server) handleRecent(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	slot, err := s.Slots.GetRecent(r.Context(), pos)
-	if errors.Is(err, slots.ErrNotFound) {
+	if errors.Is(err, slips.ErrNotFound) {
 		writeErr(w, http.StatusNotFound, "slot not found")
 		return
 	}
@@ -396,7 +396,7 @@ func (s *Server) handleContent(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	slot, err := s.Slots.GetByNumber(r.Context(), num)
-	if errors.Is(err, slots.ErrNotFound) {
+	if errors.Is(err, slips.ErrNotFound) {
 		writeErr(w, http.StatusNotFound, "slot not found")
 		return
 	}
@@ -404,7 +404,7 @@ func (s *Server) handleContent(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusInternalServerError, "internal error")
 		return
 	}
-	if slot.Type == slots.TypeFile {
+	if slot.Type == slips.TypeFile {
 		f, err := s.Slots.OpenObject(slot)
 		if err != nil {
 			writeErr(w, http.StatusInternalServerError, "object missing")
@@ -412,14 +412,14 @@ func (s *Server) handleContent(w http.ResponseWriter, r *http.Request) {
 		}
 		defer f.Close()
 		w.Header().Set("Content-Type", "application/octet-stream")
-		w.Header().Set("X-Clippy-Slot", strconv.FormatInt(slot.Number, 10))
-		w.Header().Set("X-Clippy-Type", string(slot.Type))
+		w.Header().Set("X-Slip-Slot", strconv.FormatInt(slot.Number, 10))
+		w.Header().Set("X-Slip-Type", string(slot.Type))
 		http.ServeContent(w, r, "object.bin", slot.CreatedAt, f)
 		return
 	}
 	w.Header().Set("Content-Type", "application/octet-stream")
-	w.Header().Set("X-Clippy-Slot", strconv.FormatInt(slot.Number, 10))
-	w.Header().Set("X-Clippy-Type", string(slot.Type))
+	w.Header().Set("X-Slip-Slot", strconv.FormatInt(slot.Number, 10))
+	w.Header().Set("X-Slip-Type", string(slot.Type))
 	_, _ = w.Write(slot.Payload)
 }
 
@@ -430,7 +430,7 @@ func (s *Server) handleDelete(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	err = s.Slots.Delete(r.Context(), num)
-	if errors.Is(err, slots.ErrNotFound) {
+	if errors.Is(err, slips.ErrNotFound) {
 		writeErr(w, http.StatusNotFound, "slot not found")
 		return
 	}
@@ -441,9 +441,9 @@ func (s *Server) handleDelete(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
-func slotMetaJSON(slot *slots.Slot) map[string]any {
+func slotMetaJSON(slot *slips.Slot) map[string]any {
 	m := map[string]any{
-		"slot":              slot.Number,
+		"slip":              slot.Number,
 		"type":              string(slot.Type),
 		"ciphertext_size":   slot.CiphertextSize,
 		"ciphertext_sha256": hex.EncodeToString(slot.CiphertextSHA256),

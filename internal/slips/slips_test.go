@@ -1,4 +1,4 @@
-package slots_test
+package slips_test
 
 import (
 	"bytes"
@@ -8,18 +8,18 @@ import (
 	"testing"
 	"time"
 
-	"github.com/speler29/clippy/internal/slots"
-	"github.com/speler29/clippy/internal/storage"
+	"github.com/speler29/slip/internal/slips"
+	"github.com/speler29/slip/internal/storage"
 )
 
-func setup(t *testing.T) (*slots.Service, context.Context) {
+func setup(t *testing.T) (*slips.Service, context.Context) {
 	t.Helper()
 	store, err := storage.Open(filepath.Join(t.TempDir(), "data"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { store.Close() })
-	return slots.NewService(store), context.Background()
+	return slips.NewService(store), context.Background()
 }
 
 func TestMonotonicAndConcurrent(t *testing.T) {
@@ -30,8 +30,8 @@ func TestMonotonicAndConcurrent(t *testing.T) {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			s, err := svc.CreateText(ctx, 1000, slots.CreateTextInput{
-				Type: slots.TypeText, Payload: []byte("x"), EnvelopeVersion: 1,
+			s, err := svc.CreateText(ctx, 1000, slips.CreateTextInput{
+				Type: slips.TypeText, Payload: []byte("x"), EnvelopeVersion: 1,
 			})
 			if err != nil {
 				t.Error(err)
@@ -57,8 +57,8 @@ func TestMonotonicAndConcurrent(t *testing.T) {
 func TestRecentDeleteList(t *testing.T) {
 	svc, ctx := setup(t)
 	for i := 0; i < 3; i++ {
-		_, err := svc.CreateText(ctx, 1000, slots.CreateTextInput{
-			Type: slots.TypeText, Payload: []byte("p"), EnvelopeVersion: 1,
+		_, err := svc.CreateText(ctx, 1000, slips.CreateTextInput{
+			Type: slips.TypeText, Payload: []byte("p"), EnvelopeVersion: 1,
 		})
 		if err != nil {
 			t.Fatal(err)
@@ -80,15 +80,15 @@ func TestRecentDeleteList(t *testing.T) {
 		t.Fatal(err)
 	}
 	_, err = svc.GetByNumber(ctx, 2)
-	if err != slots.ErrNotFound {
+	if err != slips.ErrNotFound {
 		t.Fatalf("want not found got %v", err)
 	}
 }
 
 func TestHiddenExcerptEmpty(t *testing.T) {
 	svc, ctx := setup(t)
-	s, err := svc.CreateText(ctx, 1000, slots.CreateTextInput{
-		Type: slots.TypeHidden, Payload: []byte("secret"), EnvelopeVersion: 1,
+	s, err := svc.CreateText(ctx, 1000, slips.CreateTextInput{
+		Type: slips.TypeHidden, Payload: []byte("secret"), EnvelopeVersion: 1,
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -101,7 +101,7 @@ func TestHiddenExcerptEmpty(t *testing.T) {
 func TestFileAndCleanup(t *testing.T) {
 	svc, ctx := setup(t)
 	payload := bytes.Repeat([]byte("abc"), 100)
-	s, err := svc.CreateFileFromReader(ctx, 1000, slots.CreateFileInput{
+	s, err := svc.CreateFileFromReader(ctx, 1000, slips.CreateFileInput{
 		EncryptedFilename: []byte("encname"),
 		EnvelopeVersion:   1,
 	}, bytes.NewReader(payload))
@@ -129,8 +129,8 @@ func TestFileAndCleanup(t *testing.T) {
 
 func TestExpiryPrune(t *testing.T) {
 	svc, ctx := setup(t)
-	s, err := svc.CreateText(ctx, 1000, slots.CreateTextInput{
-		Type: slots.TypeText, Payload: []byte("old"), EnvelopeVersion: 1, RetentionDays: 0,
+	s, err := svc.CreateText(ctx, 1000, slips.CreateTextInput{
+		Type: slips.TypeText, Payload: []byte("old"), EnvelopeVersion: 1, RetentionDays: 0,
 	})
 	if err != nil {
 		t.Fatal(err)

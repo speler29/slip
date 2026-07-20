@@ -60,7 +60,7 @@ func parseArgs(args []string) (*Options, error) {
 	for i < len(args) {
 		a := args[i]
 		switch {
-		case a == "-h" || a == "--help":
+		case a == "--help":
 			opt.Op = OpHelp
 			return opt, nil
 		case a == "--version" || a == "version":
@@ -120,7 +120,7 @@ func parseArgs(args []string) (*Options, error) {
 				opt.HasText = true
 			}
 
-		case a == "-H" || a == "--hidden":
+		case a == "-h" || a == "--hidden":
 			opt.Hidden = true
 
 		case a == "-u" || a == "--upload":
@@ -138,12 +138,12 @@ func parseArgs(args []string) (*Options, error) {
 				return nil, err
 			}
 			if i+1 >= len(args) || strings.HasPrefix(args[i+1], "-") {
-				return nil, fmt.Errorf("%s requires a slot number", a)
+				return nil, fmt.Errorf("%s requires a slip number", a)
 			}
 			i++
 			n, err := strconv.ParseInt(args[i], 10, 64)
 			if err != nil {
-				return nil, fmt.Errorf("invalid slot: %s", args[i])
+				return nil, fmt.Errorf("invalid slip: %s", args[i])
 			}
 			opt.Slot = n
 
@@ -201,12 +201,12 @@ func parseArgs(args []string) (*Options, error) {
 				return nil, err
 			}
 			if i+1 >= len(args) || strings.HasPrefix(args[i+1], "-") {
-				return nil, fmt.Errorf("%s requires a slot number", a)
+				return nil, fmt.Errorf("%s requires a slip number", a)
 			}
 			i++
 			n, err := strconv.ParseInt(args[i], 10, 64)
 			if err != nil {
-				return nil, fmt.Errorf("invalid slot: %s", args[i])
+				return nil, fmt.Errorf("invalid slip: %s", args[i])
 			}
 			opt.Slot = n
 
@@ -215,12 +215,12 @@ func parseArgs(args []string) (*Options, error) {
 				return nil, err
 			}
 			if i+1 >= len(args) || strings.HasPrefix(args[i+1], "-") {
-				return nil, fmt.Errorf("%s requires a slot number", a)
+				return nil, fmt.Errorf("%s requires a slip number", a)
 			}
 			i++
 			n, err := strconv.ParseInt(args[i], 10, 64)
 			if err != nil {
-				return nil, fmt.Errorf("invalid slot: %s", args[i])
+				return nil, fmt.Errorf("invalid slip: %s", args[i])
 			}
 			opt.Slot = n
 
@@ -252,27 +252,27 @@ func parseArgs(args []string) (*Options, error) {
 }
 
 func usage() string {
-	return `clippy — personal encrypted remote clipboard
+	return `slip — personal encrypted remote clipboard
 
 Usage:
-  clippy -c ["text"]              Create text slot (stdin/interactive if no text)
-  clippy -c -H                    Create hidden text slot
-  clippy -u <file>                Upload file
-  clippy -p <slot>                Paste/retrieve slot
-  clippy -r [n]                   Paste nth most recent slot (default 1)
-  clippy -l [--length N]          List slots
-  clippy -s <slot> [--reveal]     Show slot metadata/content
-  clippy -d <slot> [--yes]        Delete slot
-  clippy configure                Interactive setup
-  clippy doctor                   Diagnose configuration
-  clippy key generate|export|import
-  clippy version
+  slip -c ["text"]              Create text slip (stdin/interactive if no text)
+  slip -c -h                    Create hidden slip
+  slip -u <file>                Upload file
+  slip -p <n>                   Paste/retrieve slip
+  slip -r [n]                   Paste nth most recent slip (default 1)
+  slip -l [--length N]          List slips
+  slip -s <n> [--reveal]        Show slip metadata/content
+  slip -d <n> [--yes]           Delete slip
+  slip configure                Interactive setup
+  slip doctor                   Diagnose configuration
+  slip key generate|export|import
+  slip version
 
 Flags:
-  -H, --hidden     Hidden text mode
+  -h, --hidden     Hidden text mode
   --stdout         Print hidden content to stdout (explicit)
   --yes            Skip confirmation prompts
   --output PATH    Download destination
-  -h, --help       Show help
+  --help           Show help
 `
 }

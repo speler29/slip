@@ -14,10 +14,10 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/speler29/clippy/internal/client"
-	"github.com/speler29/clippy/internal/clipboard"
-	"github.com/speler29/clippy/internal/config"
-	"github.com/speler29/clippy/internal/crypto"
+	"github.com/speler29/slip/internal/client"
+	"github.com/speler29/slip/internal/clipboard"
+	"github.com/speler29/slip/internal/config"
+	"github.com/speler29/slip/internal/crypto"
 	"golang.org/x/term"
 )
 
@@ -46,7 +46,7 @@ func run(args []string) error {
 		fmt.Fprint(os.Stdout, usage())
 		return nil
 	case OpVersion:
-		fmt.Printf("clippy %s (commit %s, built %s)\n", version, commit, buildDate)
+		fmt.Printf("slip %s (commit %s, built %s)\n", version, commit, buildDate)
 		return nil
 	case OpConfigure:
 		return cmdConfigure()
@@ -131,9 +131,9 @@ func cmdCopy(ctx context.Context, cli *client.Client, key crypto.Key, opt *Optio
 		return err
 	}
 	if typ == crypto.TypeHidden {
-		fmt.Fprintf(os.Stderr, "Created hidden slot %d\n", meta.Slot)
+		fmt.Fprintf(os.Stderr, "Created hidden slip %d\n", meta.Slot)
 	} else {
-		fmt.Fprintf(os.Stderr, "Created text slot %d\n", meta.Slot)
+		fmt.Fprintf(os.Stderr, "Created slip %d\n", meta.Slot)
 	}
 	return nil
 }
@@ -203,7 +203,7 @@ func cmdUpload(ctx context.Context, cli *client.Client, key crypto.Key, opt *Opt
 	if err != nil {
 		return err
 	}
-	fmt.Fprintf(os.Stderr, "Created file slot %d\n\n", meta.Slot)
+	fmt.Fprintf(os.Stderr, "Uploaded %s as slip %d\n\n", filepath.Base(opt.FilePath), meta.Slot)
 	fmt.Fprintf(os.Stderr, "Filename: %s\n", filepath.Base(opt.FilePath))
 	fmt.Fprintf(os.Stderr, "Size:     %s\n", formatSize(info.Size()))
 	fmt.Fprintf(os.Stderr, "SHA256:   %s\n", hex.EncodeToString(plainHash))
@@ -250,14 +250,14 @@ func cmdPaste(ctx context.Context, cli *client.Client, key crypto.Key, slotNum i
 		if err := be.Copy(string(pt)); err != nil {
 			return err
 		}
-		fmt.Fprintf(os.Stderr, "Hidden slot %d copied to clipboard.\nNothing was printed.\n", slotNum)
+		fmt.Fprintf(os.Stderr, "Hidden slip %d copied to clipboard.\nNothing was printed.\n", slotNum)
 		return nil
 
 	case "file":
 		return downloadFile(ctx, key, body, meta, opt)
 
 	default:
-		return fmt.Errorf("unknown slot type: %s", meta.Type)
+		return fmt.Errorf("unknown slip type: %s", meta.Type)
 	}
 }
 
@@ -289,7 +289,7 @@ func downloadFile(_ context.Context, key crypto.Key, body io.Reader, meta *clien
 		created = t.Local().Format("2006-01-02 15:04")
 	}
 
-	fmt.Fprintf(os.Stderr, "Slot %d contains a file:\n\n", meta.Slot)
+	fmt.Fprintf(os.Stderr, "Slip %d contains a file:\n\n", meta.Slot)
 	fmt.Fprintf(os.Stderr, "Filename: %s\n", filename)
 	if plainSize != "" {
 		fmt.Fprintf(os.Stderr, "Size:     %s\n", plainSize)
@@ -335,7 +335,7 @@ func downloadFile(_ context.Context, key crypto.Key, body io.Reader, meta *clien
 		return fmt.Errorf("refusing to overwrite existing file: %s", destPath)
 	}
 
-	tmpEnc, err := os.CreateTemp("", "clippy-dl-*.enc")
+	tmpEnc, err := os.CreateTemp("", "slip-dl-*.enc")
 	if err != nil {
 		return err
 	}
@@ -353,7 +353,7 @@ func downloadFile(_ context.Context, key crypto.Key, body io.Reader, meta *clien
 	}
 	defer ef.Close()
 
-	tmpOut := destPath + ".clippy-tmp"
+	tmpOut := destPath + ".slip-tmp"
 	defer os.Remove(tmpOut)
 	if _, err := crypto.DecryptFileStream(key, ef, tmpOut); err != nil {
 		return err
@@ -370,7 +370,7 @@ func cmdList(ctx context.Context, cli *client.Client, key crypto.Key, opt *Optio
 	if err != nil {
 		return err
 	}
-	fmt.Printf("%-6s%-11s%-10s%-21s%s\n", "SLOT", "TYPE", "SIZE", "CREATED", "CONTENT")
+	fmt.Printf("%-6s%-11s%-10s%-21s%s\n", "SLIP", "TYPE", "SIZE", "CREATED", "CONTENT")
 	for _, m := range list {
 		created := m.CreatedAt
 		if t, err := time.Parse(time.RFC3339, m.CreatedAt); err == nil {
@@ -423,7 +423,7 @@ func cmdShow(ctx context.Context, cli *client.Client, key crypto.Key, opt *Optio
 	}
 
 	if meta.Type == "hidden" {
-		fmt.Printf("Slot:     %d\n", meta.Slot)
+		fmt.Printf("Slip:     %d\n", meta.Slot)
 		fmt.Printf("Type:     hidden\n")
 		fmt.Printf("Content:  [hidden]\n")
 		fmt.Printf("Created:  %s\n", created)
@@ -449,7 +449,7 @@ func cmdShow(ctx context.Context, cli *client.Client, key crypto.Key, opt *Optio
 		return nil
 	}
 
-	fmt.Printf("Slot:     %d\n", meta.Slot)
+	fmt.Printf("Slip:     %d\n", meta.Slot)
 	fmt.Printf("Type:     %s\n", meta.Type)
 	fmt.Printf("Created:  %s\n", created)
 	fmt.Printf("Size:     %s\n", formatSize(meta.CiphertextSize))
@@ -479,7 +479,7 @@ func cmdShow(ctx context.Context, cli *client.Client, key crypto.Key, opt *Optio
 
 func cmdDelete(ctx context.Context, cli *client.Client, opt *Options) error {
 	if !opt.Yes {
-		fmt.Fprintf(os.Stderr, "Delete slot %d? [y/N] ", opt.Slot)
+		fmt.Fprintf(os.Stderr, "Delete slip %d? [y/N] ", opt.Slot)
 		reader := bufio.NewReader(os.Stdin)
 		line, _ := reader.ReadString('\n')
 		if strings.ToLower(strings.TrimSpace(line)) != "y" {
@@ -489,17 +489,17 @@ func cmdDelete(ctx context.Context, cli *client.Client, opt *Options) error {
 	if err := cli.Delete(ctx, opt.Slot); err != nil {
 		return err
 	}
-	fmt.Fprintf(os.Stderr, "Deleted slot %d\n", opt.Slot)
+	fmt.Fprintf(os.Stderr, "Deleted slip %d\n", opt.Slot)
 	return nil
 }
 
 func cmdConfigure() error {
 	reader := bufio.NewReader(os.Stdin)
-	fmt.Fprint(os.Stderr, "Server URL [https://clippy.io.speler29.nl]: ")
+	fmt.Fprint(os.Stderr, "Server URL [https://slip.io.speler29.nl]: ")
 	server, _ := reader.ReadString('\n')
 	server = strings.TrimSpace(server)
 	if server == "" {
-		server = "https://clippy.io.speler29.nl"
+		server = "https://slip.io.speler29.nl"
 	}
 
 	fmt.Fprint(os.Stderr, "Device token: ")
@@ -528,7 +528,7 @@ func cmdConfigure() error {
 		keyStr = crypto.EncodeKey(k)
 		fmt.Fprintln(os.Stderr, "Generated new encryption key.")
 		fmt.Fprintln(os.Stderr, "WARNING: Lost encryption key = stored content is unrecoverable.")
-		fmt.Fprintln(os.Stderr, "Export and store this key safely: clippy key export")
+		fmt.Fprintln(os.Stderr, "Export and store this key safely: slip key export")
 	} else {
 		keyStr = strings.TrimSpace(string(keyBytes))
 		if _, err := crypto.DecodeKey(keyStr); err != nil {
@@ -574,7 +574,7 @@ func cmdDoctor() error {
 
 	cfg, err := config.LoadClient()
 	if err != nil {
-		fmt.Printf("Config:       missing (run clippy configure)\n")
+		fmt.Printf("Config:       missing (run slip configure)\n")
 		return nil
 	}
 	fmt.Printf("Server:       %s\n", cfg.Server)
@@ -642,7 +642,7 @@ func cmdKeyImport(file string) error {
 	}
 	cfg, err := config.LoadClient()
 	if err != nil {
-		cfg = &config.ClientConfig{Server: "https://clippy.io.speler29.nl"}
+		cfg = &config.ClientConfig{Server: "https://slip.io.speler29.nl"}
 	}
 	cfg.EncryptionKey = keyStr
 	return config.SaveClient(cfg)

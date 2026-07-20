@@ -23,7 +23,7 @@ func EncryptFileStream(key Key, src io.Reader, dstPath string, chunkSize int) (w
 		return 0, fmt.Errorf("aead: %w", err)
 	}
 
-	tmp, err := os.CreateTemp("", "clippy-enc-*.tmp")
+	tmp, err := os.CreateTemp("", "slip-enc-*.tmp")
 	if err != nil {
 		return 0, err
 	}
@@ -119,7 +119,7 @@ func DecryptFileStream(key Key, src io.Reader, dstPath string) (written int64, e
 		return 0, ErrCorruptData
 	}
 
-	tmp, err := os.CreateTemp("", "clippy-dec-*.tmp")
+	tmp, err := os.CreateTemp("", "slip-dec-*.tmp")
 	if err != nil {
 		return 0, err
 	}
@@ -194,7 +194,7 @@ func EncryptFileToTemp(key Key, srcPath string) (tmpPath string, size int64, err
 	}
 	defer f.Close()
 
-	tmp, err := os.CreateTemp("", "clippy-upload-*.enc")
+	tmp, err := os.CreateTemp("", "slip-upload-*.enc")
 	if err != nil {
 		return "", 0, err
 	}

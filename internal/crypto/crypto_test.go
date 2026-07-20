@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/speler29/clippy/internal/crypto"
+	"github.com/speler29/slip/internal/crypto"
 )
 
 func TestTextRoundtrip(t *testing.T) {
@@ -14,7 +14,7 @@ func TestTextRoundtrip(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	pt := []byte("hello clippy world")
+	pt := []byte("hello slip world")
 	ct, err := crypto.EncryptText(key, crypto.TypeText, pt)
 	if err != nil {
 		t.Fatal(err)

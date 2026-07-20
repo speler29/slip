@@ -10,7 +10,7 @@
 ## stdout / stderr
 
 - Status messages go to **stderr**.
-- `clippy -p` for normal text writes **only raw content** to stdout (no trailing newline added).
+- `slip -p` for normal text writes **only raw content** to stdout (no trailing newline added).
 - Hidden content is **never** printed unless `--stdout` or confirmed `--reveal`.
 
 ## Commands
@@ -18,76 +18,60 @@
 ### Copy text
 
 ```bash
-clippy -c "string"
-clippy --copy "string"
-cat file | clippy -c
-clippy -c          # interactive if stdin is a TTY
+slip -c "string"
+slip --copy "string"
+cat file | slip -c
+slip -c          # interactive if stdin is a TTY
 ```
 
 ### Hidden text
 
 ```bash
-clippy -c -H
-printf '%s' "$SECRET" | clippy -c -H
+slip -c -h
+slip --copy --hidden
+printf '%s' "$SECRET" | slip -c -h
 ```
 
-Prompts `Hidden value:` without echo when interactive.
+`-h` is **hidden**, not help. Help is only `slip --help`.
 
 ### Upload
 
 ```bash
-clippy -u path/to/file
-clippy --upload path/to/file
+slip -u path/to/file
+slip --upload path/to/file
 ```
 
 ### Paste / recent
 
 ```bash
-clippy -p 42
-clippy -p 42 --stdout          # hidden only
-clippy -p 43 --yes             # file download without prompt
-clippy -p 43 --output ~/Downloads
-clippy -r
-clippy -r 2
-clippy --recent=2
+slip -p 42
+slip -p 42 --stdout
+slip -p 43 --yes
+slip -p 43 --output ~/Downloads
+slip -r
+slip -r 2
+slip --recent=2
 ```
 
 ### List / show / delete
 
 ```bash
-clippy -l
-clippy -l --length 200
-clippy -s 41
-clippy -s 42 --reveal
-clippy -d 42
-clippy -d 42 --yes
+slip -l
+slip -l --length 200
+slip -s 41
+slip -s 42 --reveal
+slip -d 42
+slip -d 42 --yes
 ```
 
 ### Config & keys
 
 ```bash
-clippy configure
-clippy doctor
-clippy key generate
-clippy key export
-clippy key import [file]
-clippy version
+slip configure
+slip doctor
+slip key generate
+slip key export
+slip key import [file]
+slip version
+slip --help
 ```
-
-## Scripting examples
-
-```bash
-# Copy command output into a slot
-docker compose config | clippy -c
-
-# Retrieve without trailing newline issues
-VALUE=$(clippy -p 41)
-printf '%s' "$VALUE" | some-tool
-
-# Hidden into clipboard only
-clippy -p 42
-```
-
-## Conflicting operations
-
-Combining actions (e.g. `-c` and `-l`) fails with a clear error.
